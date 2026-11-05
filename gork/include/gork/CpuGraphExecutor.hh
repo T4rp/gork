@@ -105,7 +105,6 @@ void CpuGraphExecutor<T>::compute(const std::vector<Tensor<T>> &inputs, NodeId n
     for (size_t i = dependencies.size(); i-- > 0;) {
         NodeId nodeId = dependencies[i];
         auto &node = graph_->get(nodeId);
-        auto *tensor = &tensors_[nodeId];
 
         if (loggingEnabled_) {
             std::cout << "Computing: " << toString(node.op_) << "(" << nodeId << ")" << std::endl;
@@ -125,56 +124,56 @@ void CpuGraphExecutor<T>::compute(const std::vector<Tensor<T>> &inputs, NodeId n
         case TensorOp::NoOp:
         case TensorOp::Output: {
             auto &child0 = tensors_[node.inputs_[0]];
-            *tensor = child0;
+            tensors_[nodeId] = child0;
             break;
         }
         case TensorOp::Matmul: {
             auto &child0 = tensors_[node.inputs_[0]];
             auto &child1 = tensors_[node.inputs_[1]];
-            *tensor = gork::ops::matmul(child0, child1);
+            tensors_[nodeId] = gork::ops::matmul(child0, child1);
             break;
         }
         case TensorOp::Transpose: {
             auto &child0 = tensors_[node.inputs_[0]];
-            *tensor = gork::ops::transpose(child0);
+            tensors_[nodeId] = gork::ops::transpose(child0);
             break;
         }
         case TensorOp::Add: {
             auto &child0 = tensors_[node.inputs_[0]];
             auto &child1 = tensors_[node.inputs_[1]];
-            *tensor = gork::ops::add(child0, child1);
+            tensors_[nodeId] = gork::ops::add(child0, child1);
             break;
         }
         case TensorOp::Sub: {
             auto &child0 = tensors_[node.inputs_[0]];
             auto &child1 = tensors_[node.inputs_[1]];
-            *tensor = gork::ops::sub(child0, child1);
+            tensors_[nodeId] = gork::ops::sub(child0, child1);
             break;
         }
         case TensorOp::Mul: {
             auto &child0 = tensors_[node.inputs_[0]];
             auto &child1 = tensors_[node.inputs_[1]];
-            *tensor = gork::ops::mul(child0, child1);
+            tensors_[nodeId] = gork::ops::mul(child0, child1);
             break;
         }
         case TensorOp::ElementwiseSquare: {
             auto &child0 = tensors_[node.inputs_[0]];
-            *tensor = gork::ops::elementwiseSquare(child0);
+            tensors_[nodeId] = gork::ops::elementwiseSquare(child0);
             break;
         }
         case TensorOp::Relu: {
             auto &child0 = tensors_[node.inputs_[0]];
-            *tensor = gork::ops::relu(child0);
+            tensors_[nodeId] = gork::ops::relu(child0);
             break;
         }
         case TensorOp::ReluDeriv: {
             auto &child0 = tensors_[node.inputs_[0]];
-            *tensor = gork::ops::reluDeriv(child0);
+            tensors_[nodeId] = gork::ops::reluDeriv(child0);
             break;
         }
         case TensorOp::Negate: {
             auto &child0 = tensors_[node.inputs_[0]];
-            *tensor = gork::ops::negate(child0);
+            tensors_[nodeId] = gork::ops::negate(child0);
             break;
         }
         case TensorOp::HBroadcast: {
@@ -184,13 +183,13 @@ void CpuGraphExecutor<T>::compute(const std::vector<Tensor<T>> &inputs, NodeId n
             auto &countNode = graph_->get(countNodeId);
 
             size_t count = std::get<size_t>(countNode.value_.val_);
-            *tensor = gork::ops::hBroadcast(child0, count);
+            tensors_[nodeId] = gork::ops::hBroadcast(child0, count);
 
             break;
         }
         case TensorOp::HReduce: {
             auto &child0 = tensors_[node.inputs_[0]];
-            *tensor = gork::ops::hReduce(child0);
+            tensors_[nodeId] = gork::ops::hReduce(child0);
             break;
         }
         case TensorOp::VBroadcast: {
@@ -200,13 +199,13 @@ void CpuGraphExecutor<T>::compute(const std::vector<Tensor<T>> &inputs, NodeId n
             auto &countNode = graph_->get(countNodeId);
 
             size_t count = std::get<size_t>(countNode.value_.val_);
-            *tensor = gork::ops::vBroadcast(child0, count);
+            tensors_[nodeId] = gork::ops::vBroadcast(child0, count);
 
             break;
         }
         case TensorOp::VReduce: {
             auto &child0 = tensors_[node.inputs_[0]];
-            *tensor = gork::ops::vReduce(child0);
+            tensors_[nodeId] = gork::ops::vReduce(child0);
             break;
         }
         case TensorOp::GetDim: {

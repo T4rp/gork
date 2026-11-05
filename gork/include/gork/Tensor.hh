@@ -125,7 +125,7 @@ Tensor<T>::Tensor(const Tensor<T> &rhs)
 template <typename T>
 Tensor<T>::Tensor(Tensor<T> &&rhs) noexcept
     : data_{std::exchange(rhs.data_, nullptr)},
-      size_{std::move(rhs.size_)},
+      size_{std::exchange(rhs.size_, 0)},
       shape_{std::move(rhs.shape_)},
       strides_{std::move(rhs.strides_)} {}
 
@@ -135,13 +135,16 @@ Tensor<T> &Tensor<T>::operator=(const Tensor<T> &rhs) {
         return *this;
 
     delete[] data_;
+    data_ = nullptr;
 
     size_ = rhs.size_;
     shape_ = rhs.shape_;
     strides_ = rhs.strides_;
 
-    data_ = new T[size_];
-    std::copy(rhs.data_, rhs.data_ + size_, data_);
+    if (rhs.data_ != nullptr) {
+        data_ = new T[size_];
+        std::copy(rhs.data_, rhs.data_ + size_, data_);
+    }
 
     return *this;
 }
@@ -149,11 +152,14 @@ Tensor<T> &Tensor<T>::operator=(const Tensor<T> &rhs) {
 template <typename T>
 Tensor<T> &Tensor<T>::operator=(Tensor<T> &&rhs) noexcept {
     if (this != &rhs) {
+        delete[] data_;
+
         data_ = std::move(rhs.data_);
         rhs.data_ = nullptr;
         shape_ = std::move(rhs.shape_);
         strides_ = std::move(rhs.strides_);
         size_ = rhs.size_;
+        rhs.size_ = 0;
     }
 
     return *this;
@@ -162,6 +168,8 @@ Tensor<T> &Tensor<T>::operator=(Tensor<T> &&rhs) noexcept {
 template <typename T>
 Tensor<T>::~Tensor() {
     delete[] data_;
+    size_ = 0;
+    data_ = nullptr;
 }
 
 template <typename T>
