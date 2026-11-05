@@ -162,9 +162,9 @@ std::unordered_map<NodeId, NodeId> Graph::mapGradientNodes(NodeId toCompute) {
 
         dependencies.push_back(nodeId);
 
-        Node &node = get(nodeId);
         result[nodeId] = constant(Value{0.0f});
 
+        Node &node = get(nodeId);
         for (NodeId parentId : node.inputs_) {
             stack.push_back(parentId);
         }

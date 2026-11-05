@@ -94,7 +94,7 @@ TEST_CASE("It should compute add", "[CpuGraphExecutor]") {
 TEST_CASE("It should compute Relu", "[CpuGraphExecutor]") {
     Graph graph{};
 
-    Tensor<float> tensor1{std::vector<size_t>{2, 3}};
+    Tensor<float> tensor1{std::vector<size_t>{2, 2}};
 
     tensor1.at({0, 0}) = 6;
     tensor1.at({1, 0}) = 7;
@@ -234,7 +234,7 @@ TEST_CASE("Backwards relu should compute", "[CpuGraphExecutor]") {
     CpuGraphExecutor<float> executor{};
     executor.useGraph(graph);
 
-    Tensor<float> tensor1{std::vector<size_t>{2, 3}};
+    Tensor<float> tensor1{std::vector<size_t>{2, 2}};
     tensor1.at({0, 0}) = 6;
     tensor1.at({1, 0}) = 7;
     tensor1.at({0, 1}) = -6;
