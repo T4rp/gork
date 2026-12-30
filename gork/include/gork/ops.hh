@@ -34,6 +34,20 @@ const char *toString(TensorOp);
 
 namespace ops {
 
+template <typename T>
+void matmulRaw(T *__restrict__ result, const T *__restrict__ a, const T *__restrict__ b,
+               size_t a_cols, size_t a_rows, size_t b_cols, size_t b_rows) {
+    for (size_t i = 0; i < a_cols; i++) {
+        for (size_t j = 0; j < b_rows; j++) {
+            T sum = 0;
+            for (size_t k = 0; k < a_rows; k++) {
+                sum += a[i + k * a_cols] * b[k + j * b_cols];
+            }
+            result[i + j * a_cols] = sum;
+        }
+    }
+}
+
 // TODO: support multiple dimensions
 template <typename T>
 Tensor<T> matmul(const Tensor<T> &a, const Tensor<T> &b) {
